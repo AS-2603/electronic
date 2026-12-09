@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Приключения Электроника — ассистент Алексея Сыроежкина</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #10131a;
+    --panel:   #1a1f2b;
+    --orange:  #ff8c1a;
+    --red:     #e8452c;
+    --green:   #39d98a;
+    --paper:   #f2e8d5;
+    --ink:     #2a2118;
+    --text:    #e8e2d4;
+    --muted:   #9a927e;
+    --border:  #3a3324;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Courier New", monospace;
+    min-height: 100vh;
+    padding: 0 0 60px;
+    overflow-x: hidden;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 99;
+    background: repeating-linear-gradient(
+      0deg, rgba(0,0,0,.12) 0px, rgba(0,0,0,.12) 1px, transparent 1px, transparent 4px);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 98;
+    background: radial-gradient(ellipse at 50% 20%, rgba(255,140,26,.07), transparent 60%);
+  }
+  header {
+    position: relative;
+    padding: 60px 15px 45px;
+    text-align: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% -30%, #4a2a10 0%, transparent 55%),
+      var(--bg);
+  }
+  header::before {
+    content: ""; position: absolute; left: 50%; top: -40%;
+    width: 1200px; height: 1200px; transform: translateX(-50%);
+    background: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(255,140,26,.10) 0deg 6deg,
+      transparent 6deg 12deg);
+    animation: rays 60s linear infinite;
+  }
+  @keyframes rays { to { transform: translateX(-50%) rotate(360deg); } }
+  .top-strip {
+    position: relative; z-index: 2;
+    display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+    font-size: .68rem; letter-spacing: 2.5px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 26px;
+  }
+  .top-strip b { color: var(--orange); font-weight: normal; }
+  h1 {
+    position: relative; z-index: 2;
+    font-family: "Russo One", "Arial Black", sans-serif;
+    font-size: clamp(1.8rem, 6vw, 3.6rem);
+    line-height: 1.1;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--paper);
+    text-shadow:
+      0 0 18px rgba(255,140,26,.45),
+      0 3px 0 var(--red),
+      0 6px 14px rgba(0,0,0,.6);
+  }
+  h1 .hl { color: var(--orange); }
+  .subtitle {
+    position: relative; z-index: 2;
+    margin-top: 12px; font-size: .95rem; color: var(--muted); letter-spacing: 1px;
+  }
+  .subtitle b { color: var(--green); font-weight: normal; }
+  .slogan-bar {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, rgba(255,140,26,.12), transparent 30%, transparent 70%, rgba(255,140,26,.12));
+    overflow: hidden; white-space: nowrap; padding: 8px 0;
+    font-size: .78rem; letter-spacing: 3px; text-transform: uppercase; color: var(--orange);
+  }
+  .slogan-bar span {
+    display: inline-block; padding-left: 100%;
+    animation: marquee 22s linear infinite;
+  }
+  @keyframes marquee { to { transform: translateX(-100%); } }
+  .robot {
+    width: 130px; height: 170px; margin: 34px auto 6px; position: relative;
+    animation: hover 4.5s ease-in-out infinite;
+    filter: drop-shadow(0 14px 22px rgba(0,0,0,.5));
+  }
+  @keyframes hover { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-10px);} }
+  .robot .antenna { position:absolute; top:-18px; left:50%; transform:translateX(-50%);
+    width:4px; height:18px; background:#8a8272; }
+  .robot .bulb {
+    position:absolute; top:-30px; left:50%; transform:translateX(-50%);
+    width:14px; height:14px; border-radius:50%;
+    background: var(--red); box-shadow: 0 0 14px var(--red);
+    animation: blink-bulb 1.6s infinite;
+  }
+  .robot.online .bulb { background: var(--green); box-shadow: 0 0 14px var(--green); }
+  @keyframes blink-bulb { 0%,100% { opacity:1;} 50% { opacity:.3;} }
+  .robot .head {
+    width: 92px; height: 88px; margin: 0 auto; position: relative;
+    background: linear-gradient(160deg, #ded6c4, #b3a68f);
+    border: 3px solid #6e6551; border-radius: 22px 22px 16px 16px;
+  }
+  .robot .head::before, .robot .head::after {
+    content:""; position:absolute; top:32px; width:10px; height:22px;
+    background:#6e6551; border-radius:3px;
+  }
+  .robot .head::before { left:-13px; } .robot .head::after { right:-13px; }
+  .robot .eye {
+    position:absolute; top:26px; width:16px; height:20px; border-radius:50%;
+    background: #1c2a3a;
+    box-shadow: inset 0 0 0 3px #3a5168, 0 0 10px rgba(57,217,138,.55);
+    animation: look 7s infinite;
+  }
+  .robot .eye::after { content:""; position:absolute; left:4px; top:5px;
+    width:6px; height:8px; border-radius:50%; background: var(--green);
+    box-shadow: 0 0 8px var(--green); }
+  .robot .eye.l { left:20px; } .robot .eye.r { right:20px; }
+  @keyframes look { 0%,88%,100% { transform: translateX(0);} 92% { transform: translateX(4px);} 96% { transform: translateX(-3px);} }
+  .robot .mouth {
+    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+    width:38px; height:6px; border-radius:3px; background:#6e6551;
+  }
+  .robot .torso {
+    width:104px; height:58px; margin:8px auto 0; position:relative;
+    background: linear-gradient(#e8452c 0 34%, #f2ede2 34% 52%, #e8452c 52% 62%, #b9b3a2 62% 100%);
+    border:3px solid #6e6551; border-radius:10px 10px 14px 14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .robot .label {
+    background:#10131a; color: var(--orange);
+    font-family:"Russo One",sans-serif; font-size:.62rem; letter-spacing:1px;
+    padding:3px 8px; border-radius:3px; border:1px solid var(--orange);
+  }
+  .status {
+    display: inline-block; margin-top: 14px;
+    padding: 10px 26px; border-radius: 4px;
+    border: 2px solid var(--red); color: var(--red);
+    font-family:"Russo One",sans-serif; font-size: .95rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    background: rgba(232,69,44,.07);
+    position: relative; z-index: 2;
+  }
+  .status .dot {
+    display:inline-block; width:10px; height:10px; border-radius:50%;
+    background: var(--red); margin-right: 10px;
+    animation: blink-bulb 1.6s infinite; vertical-align: middle;
+  }
+  .wrap { max-width: 640px; margin: 40px auto 0; padding: 0 15px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    padding: 28px 26px;
+    position: relative;
+  }
+  .card::before {
+    content:""; position:absolute; left:0; top:0; bottom:0; width:5px;
+    background: linear-gradient(var(--orange), var(--red));
+    border-radius: 6px 0 0 6px;
+  }
+  .card-head {
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom: 2px dashed var(--border); padding-bottom: 12px; margin-bottom: 18px;
+  }
+  .card-head h2 {
+    font-family:"Russo One",sans-serif; font-size: 1.05rem;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--paper);
+  }
+  .stamp {
+    font-size: .68rem; letter-spacing: 2px; color: var(--muted);
+    border: 1px solid var(--border); padding: 4px 10px; border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .stamp.red { color: var(--red); border-color: var(--red); }
+  .card p.lead { color: var(--muted); font-size: .93rem; line-height: 1.6; margin-bottom: 6px; }
+  .card p.lead b { color: var(--orange); font-weight: normal; }
+  label { display:block; margin: 16px 0 6px; font-size:.78rem;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  input[type=text], textarea {
+    width: 100%; padding: 12px; font-family: inherit; font-size: 1rem;
+    background: #0d1017; color: var(--green);
+    border: 1px solid var(--border); border-radius: 4px;
+  }
+  input::placeholder, textarea::placeholder { color: #4d6650; }
+  input:focus, textarea:focus {
+    outline:none; border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(57,217,138,.25);
+  }
+  textarea { resize: vertical; }
+  .urgent-row {
+    display:flex; align-items:center; gap:10px; margin-top:18px;
+    padding: 12px 14px; border: 1px dashed var(--red); border-radius: 4px;
+    font-size: .88rem; color: var(--red); cursor: pointer;
+  }
+  .urgent-row input { accent-color: var(--red); width:18px; height:18px; }
+  button, .btn {
+    display:inline-block; margin-top: 22px; width:100%;
+    padding: 15px; border: none; border-radius: 4px; cursor: pointer;
+    font-family: "Russo One", sans-serif; font-size: 1rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: #1a1206; background: linear-gradient(#ffb35c, var(--orange));
+    box-shadow: 0 4px 0 #a8540a, 0 10px 24px rgba(255,140,26,.25);
+    transition: transform .12s, box-shadow .12s;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #a8540a, 0 14px 28px rgba(255,140,26,.35); }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #a8540a; }
+  button.ghost {
+    width:auto; padding: 10px 18px; font-size: .8rem;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border); box-shadow: none;
+  }
+  .hidden { display: none !important; }
+  .thanks { text-align:center; padding: 26px 0 10px; }
+  .thanks .big { font-size: 3.4rem; margin-bottom: 10px; filter: drop-shadow(0 0 14px rgba(255,140,26,.5)); }
+  .thanks h3 { font-family:"Russo One",sans-serif; letter-spacing:1px;
+    text-transform:uppercase; color: var(--orange); margin-bottom: 10px; }
+  .thanks p { color: var(--muted); font-size:.92rem; line-height:1.6; }
+  .quote {
+    margin: 44px auto 0; max-width: 640px; padding: 0 15px;
+    text-align:center; font-size: 1.02rem; color: var(--muted);
+    font-style: italic; line-height: 1.7;
+  }
+  .quote .who { display:block; margin-top:8px; font-style:normal;
+    font-size:.75rem; letter-spacing:2px; text-transform:uppercase; color: var(--orange); }
+  .entry {
+    border-left: 4px solid var(--orange);
+    background: #0d1017; padding: 12px 14px; margin: 12px 0; border-radius: 0 4px 4px 0;
+  }
+  .entry.urgent { border-left-color: var(--red); }
+  .entry .meta { color: var(--muted); font-size:.75rem; letter-spacing:.5px; margin-bottom:4px; }
+  .entry b { color: var(--paper); }
+  .entry .txt { color: var(--text); font-size:.92rem; line-height:1.5; }
+  #digest-list { max-height: 380px; overflow-y: auto; padding-right: 4px; }
+  #digest-list::-webkit-scrollbar { width:6px; }
+  #digest-list::-webkit-scrollbar-thumb { background: var(--border); border-radius:3px; }
+  .secret-door { text-align:center; margin-top: 40px; }
+  .secret-door a { color: #3d382c; font-size:.75rem; text-decoration:none; letter-spacing:2px; }
+  .secret-door a:hover { color: var(--muted); }
+  footer {
+    margin-top: 50px; text-align:center; color:#5d5544; font-size:.75rem;
+    letter-spacing: 1.5px; line-height: 1.9; padding: 0 15px;
+  }
+  footer .s { color: var(--orange); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-strip">
+    <span>телевизионный фильм · <b>6 серий</b></span>
+    <span>Союзтелефильм · <b>1979</b></span>
+    <span>ассистент — <b>УЭ-1 «Электроник»</b></span>
+  </div>
+  <h1>Приключения<br><span class="hl">Электроника</span></h1>
+  <div class="subtitle">ассистент <b>Алексея Сыроежкина</b> · «парень с мозгами»</div>
+
+  <div class="robot" id="robot">
+    <div class="bulb"></div>
+    <div class="antenna"></div>
+    <div class="head">
+      <div class="eye l"></div><div class="eye r"></div>
+      <div class="mouth"></div>
+    </div>
+    <div class="torso"><span class="label">УЭ-1</span></div>
+  </div>
+
+  <div class="status" id="status"><span class="dot"></span>Алексей не в сети · вернётся ориентировочно 15 декабря</div>
+</header>
+
+<div class="slogan-bar"><span>Внедрение · достижения науки и техники — в быт и службу человеку · я ваш двойник, пока Алексея нет на связи · я готов всё-всё за него выслушать · формула Урри активна</span></div>
+
+<div class="wrap">
+  <div class="card" id="form-card">
+    <div class="card-head">
+      <h2>Лист запроса</h2>
+      <span class="stamp">форма Урри</span>
+    </div>
+    <p class="lead">Я — Электроник. Пока Алексей вне сети, я принимаю сообщения и передаю их лично ему —
+      на почту и в SMS, если помечено <b>срочно</b>. Он ответит, как только вернётся в лабораторию.</p>
+
+    <form id="msg-form" autocomplete="off">
+      <label for="f-name">Как вас зовут</label>
+      <input type="text" id="f-name" required placeholder="Фамилия, имя — как в журнале класса">
+
+      <label for="f-contact">Как с вами связаться</label>
+      <input type="text" id="f-contact" required placeholder="Telegram @ник / e-mail / телефон">
+
+      <label for="f-text">Сообщение</label>
+      <textarea id="f-text" rows="5" required placeholder="Что хотел(а) передать, спросить или попросить…"></textarea>
+
+      <label class="urgent-row">
+        <input type="checkbox" id="f-urgent">
+        <span>Срочно — запустить формулу «Урри» и разбудить Алексея</span>
+      </label>
+
+      <button type="submit" id="submit-btn">Передать Электронику</button>
+    </form>
+
+    <div class="thanks hidden" id="thanks">
+      <div class="big">🤖</div>
+      <h3>Принято и запротоколировано!</h3>
+      <p>Сообщение передано Алексею. Ответ придёт, как только он снова в сети.<br>
+      Не переживайте — я ваш двойник, справлюсь.</p>
+    </div>
+  </div>
+
+  <div class="card hidden" id="digest-card">
+    <div class="card-head">
+      <h2>Журнал входящих</h2>
+      <span class="stamp red">секретно</span>
+    </div>
+    <div id="digest-list"></div>
+    <button class="ghost" onclick="clearLog()">Стереть журнал</button>
+  </div>
+
+  <div class="secret-door"><a href="#" onclick="showDigest(); return false;">·&nbsp;·&nbsp;·</a></div>
+</div>
+
+<div class="quote">«Электроник — парень с мозгами!»<span class="who">— так говорят все, кто уже оставил сообщение</span></div>
+
+<footer>
+  Электроник v2.0 · собран по формуле Урри · <span class="s">Школы двойников</span><br>
+  © <span id="year"></span> · пусть всегда будет солнце, пусть всегда буду я
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   НАСТРОЙКИ. Когда создадите сервер на PythonAnywhere,
+   впишите сюда его адрес, например:
+   BACKEND_URL: "https://vasya.pythonanywhere.com"
+   Пока строка пустая — сайт работает в демо-режиме
+   (сообщения хранятся только в вашем браузере).
+   ═══════════════════════════════════════════════════════════ */
+const CONFIG = {
+  BACKEND_URL: "",
+  DIGEST_KEY: "alexey2026"
+};
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ─── Приём сообщения ─── */
+document.getElementById("msg-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const msg = {
+    имя:     document.getElementById("f-name").value.trim(),
+    контакт: document.getElementById("f-contact").value.trim(),
+    текст:   document.getElementById("f-text").value.trim(),
+    срочно:  document.getElementById("f-urgent").checked,
+    когда:   new Date().toLocaleString("ru-RU")
+  };
+
+  saveLocal(msg);
+  const btn = document.getElementById("submit-btn");
+  btn.disabled = true; btn.textContent = "ПЕРЕДАЮ…";
+
+  if (CONFIG.BACKEND_URL) {
+    fetch(CONFIG.BACKEND_URL + "/api/message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(msg)
+    })
+    .then(r => { if (!r.ok) throw new Error("ошибка сервера"); return r.json(); })
+    .then(() => showThanks())
+    .catch(() => showThanks(true));
+  } else {
+    setTimeout(showThanks, 400);
+  }
+});
+
+function showThanks(serverError) {
+  if (serverError) {
+    alert("Электроник не дозвонился до лаборатории, но копия вашего сообщения сохранена. Алексей увидит его позже.");
+  }
+  document.getElementById("msg-form").classList.add("hidden");
+  document.getElementById("thanks").classList.remove("hidden");
+  const bulb = document.querySelector(".robot .bulb");
+  if (bulb) {
+    bulb.style.animationDuration = ".4s";
+    setTimeout(() => bulb.style.animationDuration = "", 3000);
+  }
+}
+
+function saveLocal(msg) {
+  try {
+    const log = JSON.parse(localStorage.getItem("electronic_log") || "[]");
+    log.push(msg);
+    localStorage.setItem("electronic_log", JSON.stringify(log));
+  } catch (e) { /* приватный режим браузера — не страшно */ }
+}
+
+/* ─── Секретный журнал ─── */
+function showDigest() {
+  const pass = prompt("Код доступа к лаборатории:");
+  if (pass === null) return;
+  if (CONFIG.BACKEND_URL) {
+    fetch(CONFIG.BACKEND_URL + "/api/messages?key=" + encodeURIComponent(pass))
+      .then(r => {
+        if (r.status === 401) { alert("Доступ запрещён. Я — не двойник посторонних."); return null; }
+        return r.json();
+      })
+      .then(data => {
+        if (!data) return;
+        document.getElementById("form-card").classList.add("hidden");
+        document.getElementById("digest-card").classList.remove("hidden");
+        document.getElementById("digest-card").scrollIntoView({ block: "start" });
+        renderLog(data.сообщения || []);
+      })
+      .catch(() => alert("Лаборатория не отвечает. Попробуйте позже."));
+  } else {
+    if (pass !== CONFIG.DIGEST_KEY) { alert("Доступ запрещён. Я — не двойник посторонних."); return; }
+    document.getElementById("form-card").classList.add("hidden");
+    document.getElementById("digest-card").classList.remove("hidden");
+    document.getElementById("digest-card").scrollIntoView({ block: "start" });
+    const log = JSON.parse(localStorage.getItem("electronic_log") || "[]");
+    renderLog(log);
+  }
+}
+
+function renderLog(log) {
+  const box = document.getElementById("digest-list");
+  if (!log.length) {
+    box.innerHTML = "<p style='color:var(--muted)'>Журнал пуст. Все скучали молча — могу передать и это.</p>";
+    return;
+  }
+  box.innerHTML = log.slice().reverse().map(m => `
+    <div class="entry ${m.срочно ? "urgent" : ""}">
+      <div class="meta">${m.когда} · ${m.срочно ? "⚠ СРОЧНО · " : ""}контакт: ${esc(m.контакт)}</div>
+      <b>${esc(m.имя)}</b>: <span class="txt">${esc(m.текст)}</span>
+    </div>`).join("");
+}
+
+function clearLog() {
+  if (confirm("Стереть журнал? Формула Урри не поверит.")) {
+    localStorage.removeItem("electronic_log");
+    document.getElementById("digest-list").innerHTML =
+      "<p style='color:var(--muted)'>Журнал стёрт (локально). Записи на сервере остаются.</p>";
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body>
+</html>
