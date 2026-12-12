@@ -92,62 +92,22 @@
   }
   .subtitle b { color: var(--text-main); font-weight: 700; }
 
-  /* ── Робот ── */
+  /* ── Робот (Картинка) ── */
   .robot {
-    width: 130px; height: 160px; margin: 0 auto 20px; position: relative;
+    width: 220px; /* Размер картинки */
+    margin: 0 auto 20px; 
+    position: relative;
     animation: hover 4.5s ease-in-out infinite;
+    display: flex; 
+    justify-content: center;
   }
-  @keyframes hover { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-8px);} }
-  
-  .robot .antenna { position:absolute; top:-18px; left:50%; transform:translateX(-50%);
-    width:4px; height:18px; background:var(--text-main); }
-  .robot .bulb {
-    position:absolute; top:-30px; left:50%; transform:translateX(-50%);
-    width:14px; height:14px; border-radius:50%;
-    background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red);
-    animation: blink-bulb 1.6s infinite;
+  .robot img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 8px 16px rgba(30, 58, 95, 0.15)); /* Легкая тень для объема */
   }
-  .robot.online .bulb { background: var(--green); box-shadow: 0 0 10px var(--green); }
-  @keyframes blink-bulb { 0%,100% { opacity:1;} 50% { opacity:.4;} }
-  
-  .robot .head {
-    width: 92px; height: 88px; margin: 0 auto; position: relative;
-    background: var(--card-bg);
-    border: 3px solid var(--text-main); border-radius: 20px;
-  }
-  .robot .head::before, .robot .head::after {
-    content:""; position:absolute; top:32px; width:10px; height:22px;
-    background:var(--text-main); border-radius:3px;
-  }
-  .robot .head::before { left:-13px; } .robot .head::after { right:-13px; }
-  
-  .robot .eye {
-    position:absolute; top:26px; width:16px; height:20px; border-radius:50%;
-    background: var(--bg);
-    border: 3px solid var(--text-main);
-    animation: look 7s infinite;
-  }
-  .robot .eye::after { content:""; position:absolute; left:2px; top:3px;
-    width:6px; height:6px; border-radius:50%; background: var(--green);
-  }
-  .robot .eye.l { left:18px; } .robot .eye.r { right:18px; }
-  @keyframes look { 0%,88%,100% { transform: translateX(0);} 92% { transform: translateX(3px);} 96% { transform: translateX(-2px);} }
-  
-  .robot .mouth {
-    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
-    width:38px; height:6px; border-radius:3px; background:var(--text-main);
-  }
-  .robot .torso {
-    width:104px; height:54px; margin:8px auto 0; position:relative;
-    background: var(--accent-red);
-    border:3px solid var(--text-main); border-radius:8px;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .robot .label {
-    background: var(--text-main); color: var(--bg);
-    font-family: var(--font-head); font-size:.7rem; letter-spacing:1px;
-    padding:2px 8px; border-radius:3px;
-  }
+  @keyframes hover { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-10px);} }
 
   .status {
     display: inline-flex; align-items: center; gap: 10px; margin-top: 10px;
@@ -162,6 +122,7 @@
     background: var(--accent-red);
     animation: blink-bulb 1.6s infinite;
   }
+  @keyframes blink-bulb { 0%,100% { opacity:1;} 50% { opacity:.4;} }
 
   /* ── Бегущая строка ── */
   .slogan-bar {
@@ -302,7 +263,6 @@
     position: fixed; inset: 0; background: rgba(30, 58, 95, 0.8);
     display: flex; align-items: center; justify-content: center; z-index: 100;
     padding: 20px; backdrop-filter: blur(4px);
-    /* Анимация появления */
     opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
   }
   .modal-overlay.active {
@@ -313,7 +273,6 @@
     border-radius: 8px; padding: 30px; max-width: 500px; width: 100%;
     max-height: 90vh; overflow-y: auto; position: relative;
     box-shadow: 8px 8px 0 var(--accent-org);
-    /* Анимация всплытия */
     transform: translateY(20px) scale(0.95); opacity: 0;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
   }
@@ -354,14 +313,9 @@
   <h1>Электроник</h1>
   <div class="subtitle">ассистент <b>Алексея Сыроежкина</b></div>
 
+  <!-- ЗАМЕНА РОБОТА НА КАРТИНКУ -->
   <div class="robot" id="robot">
-    <div class="bulb"></div>
-    <div class="antenna"></div>
-    <div class="head">
-      <div class="eye l"></div><div class="eye r"></div>
-      <div class="mouth"></div>
-    </div>
-    <div class="torso"><span class="label">УЭ-1</span></div>
+    <img src="robot.png" alt="Электроник УЭ-1">
   </div>
 
   <div class="status" id="status"><span class="dot"></span>Алексей не в сети</div>
@@ -493,11 +447,6 @@ function showThanks(serverError) {
   }
   document.getElementById("msg-form").classList.add("hidden");
   document.getElementById("thanks").classList.remove("hidden");
-  const bulb = document.querySelector(".robot .bulb");
-  if (bulb) {
-    bulb.style.animationDuration = ".3s";
-    setTimeout(() => bulb.style.animationDuration = "", 3000);
-  }
 }
 
 function saveLocal(msg) {
