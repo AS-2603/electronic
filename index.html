@@ -92,30 +92,29 @@
   }
   .subtitle b { color: var(--text-main); font-weight: 700; }
 
-  /* ── Робот (Картинка) ── */
+  /* ── Робот (Эмодзи) ── */
   .robot {
-    width: 220px; /* Размер картинки */
+    width: 100%;
     margin: 0 auto 20px; 
     position: relative;
     animation: hover 4.5s ease-in-out infinite;
     display: flex; 
     justify-content: center;
-  }
-  .robot img {
-    width: 100%;
-    height: auto;
-    display: block;
-    filter: drop-shadow(0 8px 16px rgba(30, 58, 95, 0.15)); /* Легкая тень для объема */
+    align-items: center;
+    font-size: 120px; /* Размер эмодзи */
+    line-height: 1;
+    filter: drop-shadow(0 10px 15px rgba(30, 58, 95, 0.15)); /* Тень для объема */
   }
   @keyframes hover { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-10px);} }
 
+  /* ── Статус (Красный) ── */
   .status {
     display: inline-flex; align-items: center; gap: 10px; margin-top: 10px;
     padding: 10px 24px; border-radius: 4px;
-    border: 2px solid var(--text-main); color: var(--text-main);
+    border: 2px solid var(--accent-red); color: var(--accent-red);
     font-family: var(--font-main); font-weight: 700; font-size: 1rem;
     letter-spacing: 1px; text-transform: uppercase;
-    background: var(--field-bg);
+    background: rgba(199, 69, 92, 0.08); /* Легкий красный оттенок фона */
   }
   .status .dot {
     width:10px; height:10px; border-radius:50%;
@@ -313,16 +312,15 @@
   <h1>Электроник</h1>
   <div class="subtitle">ассистент <b>Алексея Сыроежкина</b></div>
 
-  <!-- ЗАМЕНА РОБОТА НА КАРТИНКУ -->
-  <div class="robot" id="robot">
-    <img src="robot.png" alt="Электроник УЭ-1">
-  </div>
+  <!-- РОБОТ В ВИДЕ ЭМОДЗИ -->
+  <div class="robot" id="robot">🤖</div>
 
+  <!-- ИЗМЕНЕННЫЙ ЦВЕТ СТАТУСА -->
   <div class="status" id="status"><span class="dot"></span>Алексей не в сети</div>
 </header>
 
 <div class="slogan-bar">
-  <span>Электроник на связи · Интеллектуальный ассистент Алексея Сыроежкина · Работаю в автономном режиме 24/7 · Срочные сообщения мгновенно уходят в Telegram и на почту · Я ваш цифровой двойник</span>
+  <span>Электроник на связи · Интеллектуальный ассистент Алексея Сыроежкина · Работаю в автономном режиме 24/7 · Срочные сообщения уходят мгновенно</span>
 </div>
 
 <div class="wrap">
@@ -357,6 +355,9 @@
       <h3>Принято и запротоколировано!</h3>
       <p>Сообщение передано Алексею. Ответ придёт, как только он снова будет в сети.<br>
       Не переживайте — я ваш двойник, я справлюсь.</p>
+      
+      <!-- Кнопка возврата к форме -->
+      <button onclick="exitThanks()" class="btn" style="margin-top: 25px;">Вернуться</button>
     </div>
   </div>
 
@@ -447,6 +448,24 @@ function showThanks(serverError) {
   }
   document.getElementById("msg-form").classList.add("hidden");
   document.getElementById("thanks").classList.remove("hidden");
+}
+
+// Функция возврата к форме после отправки
+function exitThanks() {
+  document.getElementById("thanks").classList.add("hidden");
+  
+  const formCard = document.getElementById("form-card");
+  formCard.classList.remove("animate-in");
+  void formCard.offsetWidth; // триггер перерисовки анимации
+  formCard.classList.add("animate-in");
+  
+  const form = document.getElementById("msg-form");
+  form.classList.remove("hidden");
+  form.reset(); // Очищаем поля
+  
+  const btn = document.getElementById("submit-btn");
+  btn.disabled = false;
+  btn.textContent = "Передать Электронику";
 }
 
 function saveLocal(msg) {
